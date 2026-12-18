@@ -1,8 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from 'react';
 import { t } from '@/i18n';
 import { Hero } from '@/modules/hero';
 import { Ecs } from '@/ecs/current';
 import { Social } from '@/modules/social/social';
+import { MinimapNpcs } from '@/modules/minimap_npcs/state';
+import { mergeMinimapMarkers } from '@/modules/minimap_npcs/protocol';
 import { loadWorldMinimap, type WorldMinimap } from '@/controllers/terrain/minimap';
 import { MinimapMarkerKind, type MinimapMarker } from '@/controllers/terrain/minimapData';
 import { useMuSprite } from '@/controllers/interface/components/mu_sprite';
@@ -86,10 +95,19 @@ export function useWorldMinimap(map: number | undefined): WorldMinimap | null | 
     minimap: WorldMinimap | null;
   } | null>(null);
 
+  const serverNpcs = useSyncExternalStore(
+    MinimapNpcs.subscribe,
+    () => (map !== undefined ? MinimapNpcs.getMarkers(map) : undefined)
+  );
+
   useEffect(() => {
     if (map === undefined) return;
 
     let cancelled = false;
+
+    if (MinimapNpcs.getMarkers(map) === undefined) {
+      MinimapNpcs.requestMap(map);
+    }
 
     loadWorldMinimap(map).then(
       minimap => {
@@ -106,7 +124,15 @@ export function useWorldMinimap(map: number | undefined): WorldMinimap | null | 
     };
   }, [map]);
 
-  return loaded && loaded.map === map ? loaded.minimap : undefined;
+  return useMemo(() => {
+    if (!loaded || loaded.map !== map) return undefined;
+    if (!loaded.minimap) return null;
+    if (serverNpcs === undefined) return loaded.minimap;
+    return {
+      image: loaded.minimap.image,
+      markers: mergeMinimapMarkers(loaded.minimap.markers, serverNpcs),
+    };
+  }, [loaded, map, serverNpcs]);
 }
 
 /**

@@ -34,6 +34,7 @@ import band from './band/module';
 import gm from './gm/module';
 import credits from './credits/module';
 import jewelBank from './jewel_bank/module';
+import minimapNpcs from './minimap_npcs/module';
 
 export const MODULES: readonly ModuleDef[] = [
   servers,
@@ -69,4 +70,5 @@ export const MODULES: readonly ModuleDef[] = [
   gm,
   credits,
   jewelBank,
+  minimapNpcs,
 ];
