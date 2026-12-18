@@ -9,6 +9,8 @@ import { Hero } from '@/modules/hero';
 import { Ecs } from '@/ecs/current';
 import { Economy } from '@/modules/economy/economy';
 import { JewelMix } from '@/modules/chaos_mix/jewelMix';
+import { JewelBank } from '@/modules/jewel_bank/state';
+import { JEWEL_BANK_WINDOW_ID } from '@/modules/jewel_bank/protocol';
 import { events } from '@/modules/events';
 import { ItemIcon } from '@/controllers/interface/components/item_icon';
 import { ItemTooltip } from '../../components/item_tooltip';
@@ -502,6 +504,9 @@ export const Inventory = observer(() => {
       return;
     }
 
+    // Custom Jewel Bank plugin: right-clicking a jewel while Jewel Bank is open deposits it.
+    if (MuWindows.isOpen(JEWEL_BANK_WINDOW_ID) && JewelBank.depositSlot(entry.slot)) return;
+
     // Ours (`jewelBundling`): a single jewel asks to be bundled, a packed one to be unbundled.
     if (JewelMix.askBundle(entry.slot) || JewelMix.askUnbundle(entry.slot)) return;
 
@@ -726,6 +731,15 @@ export const Inventory = observer(() => {
           <span className="button-tooltip">{t(EXPAND_TOOLTIP)}</span>
         </MuButton>
       </div>
+      <button
+        type="button"
+        data-no-drag="true"
+        className={`jb-inv-toggle${MuWindows.isOpen(JEWEL_BANK_WINDOW_ID) ? ' is-open' : ''}`}
+        title="Jewel Bank (J)"
+        onClick={() => MuWindows.setOpen(JEWEL_BANK_WINDOW_ID, !MuWindows.isOpen(JEWEL_BANK_WINDOW_ID))}
+      >
+        J
+      </button>
 
       {}
       {}

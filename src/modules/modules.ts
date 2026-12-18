@@ -33,6 +33,7 @@ import muHelper from './mu_helper/module';
 import band from './band/module';
 import gm from './gm/module';
 import credits from './credits/module';
+import jewelBank from './jewel_bank/module';
 
 export const MODULES: readonly ModuleDef[] = [
   servers,
@@ -67,4 +68,5 @@ export const MODULES: readonly ModuleDef[] = [
   band,
   gm,
   credits,
+  jewelBank,
 ];
