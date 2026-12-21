@@ -65,17 +65,19 @@ const MapMarker = ({
   marker,
   mapSize,
   rotation,
+  onEnter,
+  onLeave,
 }: {
   marker: MinimapMarker;
   mapSize: number;
   rotation: number;
+  onEnter: (marker: MinimapMarker, el: HTMLDivElement) => void;
+  onLeave: () => void;
 }) => {
-  const [hovered, setHovered] = useState(false);
   const size = MARKER_SIZE[marker.kind] ?? NPC_SIZE;
 
   // Its tile on the picture: U along tile Y, V along tile X, as the sheet.
-  // Upright again inside the spun picture; the sprite then turns by its own
-  // yaw, which leaves the tip box upright too.
+  // Upright again inside the spun picture; the sprite then turns by its own yaw.
   return (
     <div
       className="minimap-corner-marker"
@@ -86,8 +88,8 @@ const MapMarker = ({
         height: size,
         transform: `rotate(${-rotation}deg)`,
       }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={e => onEnter(marker, e.currentTarget)}
+      onMouseLeave={onLeave}
     >
       {isSpotMarker(marker) ? (
         <SpotBadge marker={marker} size={size} />
@@ -98,16 +100,6 @@ const MapMarker = ({
           style={{ transform: `rotate(${markerTurn(marker.rotation, rotation)}deg)` }}
         />
       )}
-      {hovered &&
-        (isSpotMarker(marker) ? (
-          <SpotTooltipCard text={marker.name} className="minimap-corner-spot-tip" />
-        ) : (
-          <MuTipText
-            text={marker.name}
-            background="rgba(0,0,0,0.7)"
-            className="minimap-corner-tip"
-          />
-        ))}
     </div>
   );
 };
@@ -122,6 +114,10 @@ export const MinimapCorner = observer(() => {
   const partyMarkers = usePartyMarkers(shown, map);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [pan, setPan] = useState<MapPan>(NO_PAN);
+  const [hovered, setHovered] = useState<{ marker: MinimapMarker; sx: number; sy: number } | null>(
+    null
+  );
+  const panelRef = useRef<HTMLDivElement>(null);
   const pictureRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const coordsRef = useRef<HTMLDivElement>(null);
@@ -129,6 +125,18 @@ export const MinimapCorner = observer(() => {
   const mapSize = ZOOM_LEVELS[zoom];
   const rotation = useMapRotation(shown);
   const { dragging, handlers } = useMapDrag(mapSize, scale, rotation, setPan);
+
+  const handleMarkerEnter = (marker: MinimapMarker, el: HTMLDivElement) => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const panelRect = panel.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const sx = (elRect.left + elRect.width / 2 - panelRect.left) / scale;
+    const sy = (elRect.top + elRect.height / 2 - panelRect.top) / scale;
+    setHovered({ marker, sx, sy });
+  };
+
+  const handleMarkerLeave = () => setHovered(null);
 
   // Before paint, so the picture never shows its top-left corner for a frame.
   useLayoutEffect(() => {
@@ -147,6 +155,7 @@ export const MinimapCorner = observer(() => {
       if (current.mapIndex !== lastMap) {
         lastMap = current.mapIndex;
         setMap(lastMap);
+        setHovered(null);
         // A warp: back on the hero.
         setPan(NO_PAN);
       }
@@ -186,12 +195,20 @@ export const MinimapCorner = observer(() => {
 
   return (
     <div
+      ref={panelRef}
       className="minimap-corner-panel"
       style={{ width: PANEL, height: PANEL, transform: `scale(${scale})` }}
       onWheel={onWheel}
       onContextMenu={e => e.preventDefault()}
     >
-      <div className={`minimap-corner-clip${dragging ? ' is-dragging' : ''}`} {...handlers}>
+      <div
+        className={`minimap-corner-clip${dragging ? ' is-dragging' : ''}`}
+        {...handlers}
+        onPointerDown={e => {
+          setHovered(null);
+          handlers.onPointerDown?.(e);
+        }}
+      >
         <div
           className="minimap-corner-spin"
           style={{ transform: `rotate(${rotation}deg)` }}
@@ -206,10 +223,24 @@ export const MinimapCorner = observer(() => {
             }}
           >
             {minimap.markers.map((marker, i) => (
-              <MapMarker key={i} marker={marker} mapSize={mapSize} rotation={rotation} />
+              <MapMarker
+                key={i}
+                marker={marker}
+                mapSize={mapSize}
+                rotation={rotation}
+                onEnter={handleMarkerEnter}
+                onLeave={handleMarkerLeave}
+              />
             ))}
             {partyMarkers.map((marker, i) => (
-              <MapMarker key={`party-${i}`} marker={marker} mapSize={mapSize} rotation={rotation} />
+              <MapMarker
+                key={`party-${i}`}
+                marker={marker}
+                mapSize={mapSize}
+                rotation={rotation}
+                onEnter={handleMarkerEnter}
+                onLeave={handleMarkerLeave}
+              />
             ))}
             <div
               ref={heroRef}
@@ -226,6 +257,24 @@ export const MinimapCorner = observer(() => {
         </div>
       </div>
       <Frame width={PANEL} height={PANEL} />
+      {hovered && !dragging && (
+        <div
+          className="minimap-corner-tip-layer"
+          style={{
+            // Panel sits at top-right of the viewport: anchor right edge inside the panel
+            // so tooltips expand leftward and never clip against the frame or right screen edge.
+            right: Math.max(4, Math.min(PANEL - 24, PANEL - hovered.sx - 12)),
+            top: hovered.sy < 95 ? hovered.sy + 14 : hovered.sy - 14,
+            transform: hovered.sy < 95 ? 'none' : 'translateY(-100%)',
+          }}
+        >
+          {isSpotMarker(hovered.marker) ? (
+            <SpotTooltipCard text={hovered.marker.name} />
+          ) : (
+            <MuTipText text={hovered.marker.name} background="rgba(0,0,0,0.85)" />
+          )}
+        </div>
+      )}
       <div className="minimap-corner-bar" style={{ transform: `scale(${1 / PANEL_SCALE})` }}>
         {isPanned(pan) && <CenterButton onClick={() => setPan(NO_PAN)} />}
         <div ref={coordsRef} className="minimap-corner-coords" />

@@ -76,6 +76,10 @@
     background: radial-gradient(circle at 35% 35%, #fbbf24, #d97706);
   }
 
+  &.is-medium {
+    background: radial-gradient(circle at 35% 35%, #fb923c, #ea580c);
+  }
+
   &.is-large {
     background: radial-gradient(circle at 35% 35%, #f87171, #b91c1c);
   }
@@ -124,14 +128,11 @@
   color: #7dd3fc;
 }
 
-.minimap-corner-spot-tip {
+.minimap-corner-tip-layer {
   position: absolute;
-  left: 50%;
-  bottom: 100%;
-  margin-bottom: 4px;
-  transform: translateX(-50%);
-  max-width: 210px;
-  white-space: normal;
+  z-index: 40;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 .minimap-edge {

@@ -95,13 +95,15 @@ export const SpotBadge = ({
   style?: CSSProperties;
   children?: React.ReactNode;
 }) => {
-  const isLarge = marker.kind === MinimapMarkerKind.SpotLarge;
+  const isLargeKind = marker.kind === MinimapMarkerKind.SpotLarge;
+  const count = marker.badge ?? (isLargeKind ? 8 : 4);
+  const tierClass = count >= 7 ? 'is-large' : count >= 5 ? 'is-medium' : 'is-small';
   return (
     <div
-      className={`minimap-spot-badge${isLarge ? ' is-large' : ' is-small'}`}
+      className={`minimap-spot-badge ${tierClass}`}
       style={{ width: size, height: size, ...style }}
     >
-      <span className="minimap-spot-count">{marker.badge ?? (isLarge ? 8 : 4)}</span>
+      <span className="minimap-spot-count">{count}</span>
       {children}
     </div>
   );
