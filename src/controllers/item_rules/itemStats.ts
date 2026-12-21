@@ -266,7 +266,7 @@ export function isPendant(def: ItemDef): boolean {
 export function isJewel(def: ItemDef): boolean {
   if (def.group === ItemGroup.Wing && def.index === 15) return true; // Chaos
   if (def.group !== ItemGroup.Potion) return false;
-  return [13, 14, 16, 22, 31, 41, 42, 43, 44].includes(def.index);
+  return [13, 14, 16, 22, 31, 41, 42, 43, 44, 240, 241].includes(def.index);
 }
 
 // --- stat formulas -----------------------------------------------------------

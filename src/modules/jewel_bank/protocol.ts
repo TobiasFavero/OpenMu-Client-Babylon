@@ -36,12 +36,13 @@ export type JewelCatalogEntry = {
   readonly singleNum: number;
   readonly packedGroup: number;
   readonly packedNum: number;
+  readonly hasPackedBundle: boolean;
   readonly iconItem: Item;
 };
 
 /**
  * Season 6 jewel catalog in eGEMTYPE order (matches server Custom.OpenMU.JewelBank/JewelCatalog.cs
- * and client src/modules/chaos_mix/jewelMix.ts).
+ * and client src/modules/chaos_mix/jewelMix.ts), plus custom SSF Excellent jewels (10, 11).
  */
 const RAW_CATALOG: readonly {
   readonly name: string;
@@ -59,6 +60,8 @@ const RAW_CATALOG: readonly {
   { name: 'Jewel of Chaos', shortName: 'Chaos', single: [12, 15], packed: 141 },
   { name: 'Lower Refining Stone', shortName: 'Low Ref', single: [14, 43], packed: 142 },
   { name: 'Higher Refining Stone', shortName: 'High Ref', single: [14, 44], packed: 143 },
+  { name: 'Jewel of Excellence', shortName: 'Excellence', single: [14, 240], packed: -1 },
+  { name: 'Jewel of Reforge', shortName: 'Reforge', single: [14, 241], packed: -1 },
 ];
 
 export const JEWEL_BANK_CATALOG: readonly JewelCatalogEntry[] = RAW_CATALOG.map((entry, id) => ({
@@ -67,8 +70,9 @@ export const JEWEL_BANK_CATALOG: readonly JewelCatalogEntry[] = RAW_CATALOG.map(
   shortName: entry.shortName,
   singleGroup: entry.single[0],
   singleNum: entry.single[1],
-  packedGroup: 12,
+  packedGroup: entry.packed >= 0 ? 12 : 0,
   packedNum: entry.packed,
+  hasPackedBundle: entry.packed >= 0,
   iconItem: { group: entry.single[0], num: entry.single[1], lvl: 0 },
 }));
 
@@ -80,7 +84,7 @@ export function classifyJewelItem(
     if (item.group === entry.singleGroup && item.num === entry.singleNum) {
       return { jewelId: entry.id, units: Math.max(1, Math.round(item.durability ?? 1)) };
     }
-    if (item.group === entry.packedGroup && item.num === entry.packedNum) {
+    if (entry.hasPackedBundle && item.group === entry.packedGroup && item.num === entry.packedNum) {
       const lvl = item.lvl ?? 0;
       if (lvl >= 0 && lvl <= 2) {
         return { jewelId: entry.id, units: (lvl + 1) * 10 };

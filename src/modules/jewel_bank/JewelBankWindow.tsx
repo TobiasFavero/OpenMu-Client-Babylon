@@ -111,7 +111,7 @@ export const JewelBankWindow = observer(() => {
           <button
             type="button"
             className="jb-btn"
-            disabled={JewelBank.busy || selectedBalance < 10}
+            disabled={JewelBank.busy || !selected.hasPackedBundle || selectedBalance < 10}
             onClick={() => JewelBank.withdraw(selected.id, WithdrawMode.Packed10, 1)}
             title="Withdraw as 1-slot +10 bundle"
           >
@@ -120,7 +120,7 @@ export const JewelBankWindow = observer(() => {
           <button
             type="button"
             className="jb-btn"
-            disabled={JewelBank.busy || selectedBalance < 20}
+            disabled={JewelBank.busy || !selected.hasPackedBundle || selectedBalance < 20}
             onClick={() => JewelBank.withdraw(selected.id, WithdrawMode.Packed20, 1)}
             title="Withdraw as 1-slot +20 bundle"
           >
@@ -129,7 +129,7 @@ export const JewelBankWindow = observer(() => {
           <button
             type="button"
             className="jb-btn"
-            disabled={JewelBank.busy || selectedBalance < 30}
+            disabled={JewelBank.busy || !selected.hasPackedBundle || selectedBalance < 30}
             onClick={() => JewelBank.withdraw(selected.id, WithdrawMode.Packed30, 1)}
             title="Withdraw as 1-slot +30 bundle"
           >

@@ -412,6 +412,14 @@ function jewelLines(out: Lines, def: ItemDef, item: Item) {
       case 31:
         out.add(t('item.addGuardian'));
         return;
+      case 240:
+        out.add('Adds 1 random Excellent option (max 3, 100%).', 'green');
+        out.add('Use on Excellent gear, rings, or pendants.');
+        return;
+      case 241:
+        out.add('Rerolls all Excellent options (100%).', 'violet');
+        out.add('Keeps option count. Use on Excellent items.');
+        return;
     }
   }
   if (def.group === ItemGroup.Wing && def.index === 15) {

@@ -29,6 +29,8 @@ const JEWEL = {
   harmony: 42,
   lowerRefineStone: 43,
   higherRefineStone: 44,
+  excellence: 240,
+  reforge: 241,
 } as const;
 
 /** Jewel of Chaos lives in the jewel-of-chaos group (12, 15); it is only ever mixed. */
@@ -45,6 +47,8 @@ const ITEM_JEWELS: ReadonlySet<number> = new Set([
   JEWEL.harmony,
   JEWEL.lowerRefineStone,
   JEWEL.higherRefineStone,
+  JEWEL.excellence,
+  JEWEL.reforge,
 ]);
 
 /** Jewels that stay a jewel even when the whole stack is gone (no gulp sound). */
@@ -97,6 +101,22 @@ function isJewelTarget(item: Item): boolean {
   return false;
 }
 
+const isExcellentJewel = (num: number) => num === JEWEL.excellence || num === JEWEL.reforge;
+
+const isExcellentCraftingTarget = (target: Item) =>
+  (target.group <= 11 && !(target.group === 4 && AMMO_NUMBERS.has(target.num))) ||
+  (target.group === 13 && JEWELRY_NUMBERS.has(target.num));
+
+function countExcellentOptions(flags: number): number {
+  let bits = flags & 0x3f;
+  let count = 0;
+  while (bits !== 0) {
+    count += bits & 1;
+    bits >>= 1;
+  }
+  return count;
+}
+
 /**
  * Why `jewel` may not be dropped on `target` sitting at `targetSlot`, or
  * `null` when the request may go out. `jewelry`: rings and pendants take Bless, Soul and Life
@@ -108,6 +128,18 @@ export function jewelTargetError(jewel: Item, target: Item, targetSlot: number, 
 
   if (targetSlot < InventoryConstants.EquippableSlotsCount) {
     return t('item.takeItemOffFirst');
+  }
+
+  if (isExcellentJewel(jewel.num)) {
+    if (!isExcellentCraftingTarget(target)) return t('item.jewelNotUpgradable');
+    if (target.isAncient) return 'Cannot use on Ancient items.';
+    if ((target.socketCount ?? 0) > 0) return 'Cannot use on Socket items.';
+    const excCount = countExcellentOptions(target.excellentFlags ?? 0);
+    if (excCount < 1) return 'Target item must already be Excellent.';
+    if (jewel.num === JEWEL.excellence && excCount >= 3) {
+      return 'Item already has the maximum of 3 Excellent options.';
+    }
+    return null;
   }
 
   if (!isJewelTarget(target) && !(jewelry && isJewelryUpgrade(jewel, target))) return t('item.jewelNotUpgradable');

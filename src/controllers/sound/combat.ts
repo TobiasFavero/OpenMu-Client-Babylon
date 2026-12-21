@@ -171,8 +171,8 @@ export function pickupSound(item: Item): 'jewel' | 'gemstone' | 'getItem' {
     if ([15, 30, 31].includes(item.num)) return 'jewel';
   }
   if (item.group === 14) {
-    // Bless 13, Soul 14, Life 16, Creation 22, Guardian 31
-    if ([13, 14, 16, 22, 31].includes(item.num)) return 'jewel';
+    // Bless 13, Soul 14, Life 16, Creation 22, Guardian 31, Excellence 240, Reforge 241
+    if ([13, 14, 16, 22, 31, 240, 241].includes(item.num)) return 'jewel';
     if (item.num === 41) return 'gemstone'; // Gemstone
   }
   return 'getItem';

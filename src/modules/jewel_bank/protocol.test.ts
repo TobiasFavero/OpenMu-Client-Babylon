@@ -58,20 +58,22 @@ describe('jewel_bank protocol', () => {
     expect(decodeResponse(new Uint8Array([RESP_BALANCES, 0, 2, 0, 1, 2]))).toBeNull();
   });
 
-  it('classifies all 10 loose and packed jewels accurately', () => {
+  it('classifies all 12 loose and packed jewels accurately', () => {
     for (const entry of JEWEL_BANK_CATALOG) {
       expect(classifyJewelItem({ group: entry.singleGroup, num: entry.singleNum, durability: 1 })).toEqual({
         jewelId: entry.id,
         units: 1,
       });
-      expect(classifyJewelItem({ group: entry.packedGroup, num: entry.packedNum, lvl: 0 })).toEqual({
-        jewelId: entry.id,
-        units: 10,
-      });
-      expect(classifyJewelItem({ group: entry.packedGroup, num: entry.packedNum, lvl: 2 })).toEqual({
-        jewelId: entry.id,
-        units: 30,
-      });
+      if (entry.hasPackedBundle) {
+        expect(classifyJewelItem({ group: entry.packedGroup, num: entry.packedNum, lvl: 0 })).toEqual({
+          jewelId: entry.id,
+          units: 10,
+        });
+        expect(classifyJewelItem({ group: entry.packedGroup, num: entry.packedNum, lvl: 2 })).toEqual({
+          jewelId: entry.id,
+          units: 30,
+        });
+      }
     }
     expect(classifyJewelItem({ group: 14, num: 11, lvl: 8 })).toBeNull(); // Box of Kundun is not a jewel
   });

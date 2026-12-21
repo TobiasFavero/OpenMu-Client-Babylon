@@ -27,7 +27,7 @@ set(8, 13, 3, 10);
 set(13, 13, 39, 40, 41, 42);
 set(0, 13, 30, 50, 52, 53);
 // Group 14: jewels 8 (the Heart's three models too), Christmas Star 13, Devil Square tickets, stones 0.
-set(8, 14, 12, 13, 14, 16, 22, 25, 26, 31);
+set(8, 14, 12, 13, 14, 16, 22, 25, 26, 31, 240, 241);
 set(13, 14, 51);
 set(devilTicket, 14, 17, 18, 19);
 set(9, 14, 20);

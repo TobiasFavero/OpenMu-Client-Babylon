@@ -24,7 +24,33 @@ export function dressItemModel(object: ModelObject, group: number, num: number):
   object.BlendMeshLightAt = rule.blendMeshLight ?? null;
   object.MeshPasses = itemBodyPasses(group, num);
   dressSeed(object, group, num);
+  dressCustomExcellentJewel(object, group, num);
   if (group === 14 && num === 63) dressFireworks(object);
+}
+
+/**
+ * Custom SSF Excellent crafting jewels reuse the Jewel of Chaos crystal mesh with distinct
+ * chrome/light tints so they stand apart visually on the floor, in inventory, and in the Jewel Bank:
+ * - (14, 240) Jewel of Excellence: emerald green
+ * - (14, 241) Jewel of Reforge: arcane violet
+ */
+function dressCustomExcellentJewel(object: ModelObject, group: number, num: number): void {
+  if (group !== 14) return;
+  if (num === 240) {
+    object.FixedLight = true;
+    object.Light.set(0.2, 1.0, 0.45);
+    object.BodyShine.tint.set(0.15, 0.95, 0.45);
+    object.BodyShine.chromeOnly = true;
+    object.ShineLight = true;
+    object.ShineMesh = -1;
+  } else if (num === 241) {
+    object.FixedLight = true;
+    object.Light.set(0.85, 0.3, 1.0);
+    object.BodyShine.tint.set(0.85, 0.25, 1.0);
+    object.BodyShine.chromeOnly = true;
+    object.ShineLight = true;
+    object.ShineMesh = -1;
+  }
 }
 
 /**
