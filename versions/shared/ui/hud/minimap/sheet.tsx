@@ -19,11 +19,14 @@ import {
   HERO_SIZE,
   HERO_SPRITE,
   isPanned,
+  isSpotMarker,
   MARKER_SIZE,
   MARKER_SPRITE,
   NO_PAN,
   NPC_SIZE,
   NPC_SPRITE,
+  SpotBadge,
+  SpotTooltipCard,
   Sprite,
   TERRAIN_SIZE,
   useHeroTile,
@@ -95,6 +98,28 @@ const Marker = ({
   const dx = ((marker.y - center.y) / TERRAIN_SIZE) * mapSize;
   const dy = ((marker.x - center.x) / TERRAIN_SIZE) * mapSize;
 
+  if (isSpotMarker(marker)) {
+    return (
+      <SpotBadge
+        marker={marker}
+        size={size}
+        style={{
+          position: 'absolute',
+          left: CENTER_X - size / 2,
+          top: CENTER_Y - size / 2,
+          transform: `rotate(${rotation}deg) translate(${dx}px, ${dy}px) rotate(${-rotation}deg)`,
+          pointerEvents: 'auto',
+        }}
+      >
+        <div
+          className="minimap-marker-hit"
+          onMouseEnter={() => onHover(marker)}
+          onMouseLeave={() => onHover(null)}
+        />
+      </SpotBadge>
+    );
+  }
+
   return (
     <Sprite
       file={MARKER_SPRITE[marker.kind] ?? NPC_SPRITE}
@@ -133,6 +158,22 @@ const MarkerTip = ({
   const rad = (rotation * Math.PI) / 180;
   const sx = CENTER_X + dx * Math.cos(rad) - dy * Math.sin(rad);
   const sy = CENTER_Y + dx * Math.sin(rad) + dy * Math.cos(rad);
+
+  if (isSpotMarker(marker)) {
+    const clampedX = Math.max(120, Math.min(SHEET_WIDTH - 120, sx));
+    const flipBelow = sy < 95;
+    return (
+      <SpotTooltipCard
+        text={marker.name}
+        style={{
+          position: 'absolute',
+          left: clampedX,
+          top: flipBelow ? sy + size / 2 + 4 : sy - size / 2 - 4,
+          transform: flipBelow ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
+        }}
+      />
+    );
+  }
 
   // `Check_Btn`: white on black(180), centred above the marker.
   return (

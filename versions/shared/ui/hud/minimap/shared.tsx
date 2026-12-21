@@ -55,6 +55,7 @@ export const NPC_SIZE = 15;
 const PORTAL_SIZE = 30;
 export const HERO_SIZE = 12;
 const PARTY_SIZE = 15;
+export const SPOT_SIZE = 16;
 
 const EDGE_WIDTH = 35;
 const EDGE_HEIGHT = 6;
@@ -76,6 +77,61 @@ export const MARKER_SIZE: Record<number, number> = {
   [MinimapMarkerKind.Npc]: NPC_SIZE,
   [MinimapMarkerKind.Portal]: PORTAL_SIZE,
   [PARTY_KIND]: PARTY_SIZE,
+  [MinimapMarkerKind.SpotSmall]: SPOT_SIZE,
+  [MinimapMarkerKind.SpotLarge]: SPOT_SIZE,
+};
+
+export const isSpotMarker = (marker: MinimapMarker): boolean =>
+  marker.kind === MinimapMarkerKind.SpotSmall || marker.kind === MinimapMarkerKind.SpotLarge;
+
+export const SpotBadge = ({
+  marker,
+  size,
+  style,
+  children,
+}: {
+  marker: MinimapMarker;
+  size: number;
+  style?: CSSProperties;
+  children?: React.ReactNode;
+}) => {
+  const isLarge = marker.kind === MinimapMarkerKind.SpotLarge;
+  return (
+    <div
+      className={`minimap-spot-badge${isLarge ? ' is-large' : ' is-small'}`}
+      style={{ width: size, height: size, ...style }}
+    >
+      <span className="minimap-spot-count">{marker.badge ?? (isLarge ? 8 : 4)}</span>
+      {children}
+    </div>
+  );
+};
+
+export const SpotTooltipCard = ({
+  text,
+  className,
+  style,
+}: {
+  text: string;
+  className?: string;
+  style?: CSSProperties;
+}) => {
+  const lines = text.split('\n').filter(Boolean);
+  return (
+    <div className={`minimap-spot-tip${className ? ` ${className}` : ''}`} style={style}>
+      {lines.map((line, idx) => {
+        let lineClass = 'minimap-spot-tip-mobs';
+        if (idx === 0) lineClass = 'minimap-spot-tip-title';
+        else if (line.startsWith('XP:')) lineClass = 'minimap-spot-tip-xp';
+        else if (line.startsWith('Drops:')) lineClass = 'minimap-spot-tip-drops';
+        return (
+          <div key={idx} className={lineClass}>
+            {line}
+          </div>
+        );
+      })}
+    </div>
+  );
 };
 
 export const MARKER_SPRITE: Record<number, string> = {

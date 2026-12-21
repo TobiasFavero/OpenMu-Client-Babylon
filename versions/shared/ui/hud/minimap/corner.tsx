@@ -12,11 +12,14 @@ import {
   HERO_SIZE,
   HERO_SPRITE,
   isPanned,
+  isSpotMarker,
   MARKER_SIZE,
   MARKER_SPRITE,
   NO_PAN,
   NPC_SIZE,
   NPC_SPRITE,
+  SpotBadge,
+  SpotTooltipCard,
   Sprite,
   TERRAIN_SIZE,
   useMapDrag,
@@ -86,18 +89,25 @@ const MapMarker = ({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <Sprite
-        file={MARKER_SPRITE[marker.kind] ?? NPC_SPRITE}
-        size={size}
-        style={{ transform: `rotate(${markerTurn(marker.rotation, rotation)}deg)` }}
-      />
-      {hovered && (
-        <MuTipText
-          text={marker.name}
-          background="rgba(0,0,0,0.7)"
-          className="minimap-corner-tip"
+      {isSpotMarker(marker) ? (
+        <SpotBadge marker={marker} size={size} />
+      ) : (
+        <Sprite
+          file={MARKER_SPRITE[marker.kind] ?? NPC_SPRITE}
+          size={size}
+          style={{ transform: `rotate(${markerTurn(marker.rotation, rotation)}deg)` }}
         />
       )}
+      {hovered &&
+        (isSpotMarker(marker) ? (
+          <SpotTooltipCard text={marker.name} className="minimap-corner-spot-tip" />
+        ) : (
+          <MuTipText
+            text={marker.name}
+            background="rgba(0,0,0,0.7)"
+            className="minimap-corner-tip"
+          />
+        ))}
     </div>
   );
 };

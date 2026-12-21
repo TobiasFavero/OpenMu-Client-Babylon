@@ -2,11 +2,38 @@ import { describe, expect, it } from 'vitest';
 import { MinimapMarkerKind, type MinimapMarker } from '@/controllers/terrain/minimapData';
 import {
   OP_REQUEST_CURRENT_MAP,
+  RESP_MAP_MARKERS,
   RESP_MAP_NPCS,
   decodeMapNpcsResponse,
   encodeRequestMapNpcs,
   mergeMinimapMarkers,
 } from './protocol';
+
+function buildV2Payload(
+  mapNumber: number,
+  entries: { kind: number; x: number; y: number; badge: number; text: string }[]
+): Uint8Array {
+  const encoder = new TextEncoder();
+  const encoded = entries.map(e => ({ ...e, bytes: encoder.encode(e.text) }));
+  const total = 5 + encoded.reduce((acc, e) => acc + 6 + e.bytes.length, 0);
+  const buf = new Uint8Array(total);
+  const view = new DataView(buf.buffer);
+  buf[0] = RESP_MAP_MARKERS;
+  view.setUint16(1, mapNumber, true);
+  view.setUint16(3, encoded.length, true);
+  let offset = 5;
+  for (const e of encoded) {
+    buf[offset++] = e.kind;
+    buf[offset++] = e.x;
+    buf[offset++] = e.y;
+    buf[offset++] = e.badge;
+    view.setUint16(offset, e.bytes.length, true);
+    offset += 2;
+    buf.set(e.bytes, offset);
+    offset += e.bytes.length;
+  }
+  return buf;
+}
 
 function buildServerPayload(
   mapNumber: number,
@@ -113,5 +140,29 @@ describe('minimap_npcs protocol', () => {
     ];
 
     expect(mergeMinimapMarkers(bmd, undefined)).toEqual(bmd);
+  });
+
+  it('decodes v2 markers with NPCs and multi-line farming spots', () => {
+    const spotText =
+      'Spot x8 (185, 72)\nIron Wheel Lv.80 x4 · Mutant Lv.72 x4\nXP: ~180,000/kill (50x)\nDrops: Jewels 2.5% (Chaos..Harmony)';
+    const payload = buildV2Payload(8, [
+      { kind: MinimapMarkerKind.Npc, x: 195, y: 65, badge: 0, text: 'Vault Keeper' },
+      { kind: MinimapMarkerKind.SpotLarge, x: 185, y: 72, badge: 8, text: spotText },
+    ]);
+
+    expect(decodeMapNpcsResponse(payload)).toEqual({
+      mapNumber: 8,
+      markers: [
+        { kind: MinimapMarkerKind.Npc, x: 195, y: 65, rotation: 0, name: 'Vault Keeper' },
+        { kind: MinimapMarkerKind.SpotLarge, x: 185, y: 72, rotation: 0, name: spotText, badge: 8 },
+      ],
+    });
+  });
+
+  it('rejects truncated v2 payloads', () => {
+    expect(decodeMapNpcsResponse(new Uint8Array([RESP_MAP_MARKERS, 8, 0, 1, 0, 4, 10, 10]))).toBeNull();
+    expect(
+      decodeMapNpcsResponse(new Uint8Array([RESP_MAP_MARKERS, 8, 0, 1, 0, 4, 10, 10, 4, 20, 0, 65]))
+    ).toBeNull();
   });
 });

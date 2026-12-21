@@ -14,6 +14,8 @@ const NAME_SIZE = 100;
 export const MinimapMarkerKind = {
   Npc: 1,
   Portal: 2,
+  SpotSmall: 4,
+  SpotLarge: 5,
 } as const;
 
 export type MinimapMarker = {
@@ -24,6 +26,8 @@ export type MinimapMarker = {
   /** Degrees; the marker sprite is rotated by this on top of the map's 45°. */
   rotation: number;
   name: string;
+  /** Optional numeric badge rendered inside custom markers (e.g. mob count for spots). */
+  badge?: number;
 };
 
 /**
